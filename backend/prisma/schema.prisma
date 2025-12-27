@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  name          String
+  password      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  finances      Finance[]
+  healthRecords HealthRecord[]
+  mentalRecords MentalRecord[]
+  spiritualRecords SpiritualRecord[]
+  goals         Goal[]
+  transactions  Transaction[]
+}
+
+model Finance {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  
+  type          String
+  balance       Float    @default(0)
+  monthlyIncome Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  type        String
+  category    String
+  amount      Float
+  description String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model HealthRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  exercise    String?
+  duration    Int?
+  steps       Int?
+  water       Float?
+  weight      Float?
+  createdAt   DateTime @default(now())
+}
+
+model MentalRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  mood        Int
+  stress      Int
+  sleep       Float
+  journal     String?
+  createdAt   DateTime @default(now())
+}
+
+model SpiritualRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  practice    String
+  duration    Int?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Goal {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  title       String
+  description String?
+  category    String
+  targetValue Float?
+  currentValue Float   @default(0)
+  deadline    DateTime?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

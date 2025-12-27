@@ -1,0 +1,405 @@
+Crie um sistema web completo de organização pessoal holística chamado "Meu Dinheiro 2.0" com as seguintes especificações:
+
+## STACK TECNOLÓGICO
+
+### Backend:
+- Node.js com Express
+- PostgreSQL para banco de dados
+- Prisma ORM
+- JWT para autenticação
+- bcrypt para hash de senhas
+
+### Frontend:
+- React 18+ com Vite
+- TailwindCSS para estilização
+- React Router para navegação
+- Recharts para gráficos
+- Lucide React para ícones
+- Axios para requisições HTTP
+
+## ESTRUTURA DO PROJETO
+meu-dinheiro-2.0/
+├── backend/
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── src/
+│   │   ├── controllers/
+│   │   │   ├── authController.js
+│   │   │   ├── financeController.js
+│   │   │   ├── healthController.js
+│   │   │   ├── mentalController.js
+│   │   │   ├── spiritualController.js
+│   │   │   └── goalsController.js
+│   │   ├── routes/
+│   │   │   └── index.js
+│   │   ├── middleware/
+│   │   │   └── auth.js
+│   │   ├── utils/
+│   │   │   └── calculations.js
+│   │   └── server.js
+│   ├── package.json
+│   └── .env
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Dashboard/
+│   │   │   │   ├── MainDashboard.jsx
+│   │   │   │   ├── ScoreCard.jsx
+│   │   │   │   ├── AreaCard.jsx
+│   │   │   │   └── InsightCard.jsx
+│   │   │   ├── Finance/
+│   │   │   │   ├── FinanceDashboard.jsx
+│   │   │   │   ├── TransactionList.jsx
+│   │   │   │   └── BudgetChart.jsx
+│   │   │   ├── Health/
+│   │   │   │   ├── HealthDashboard.jsx
+│   │   │   │   └── ActivityTracker.jsx
+│   │   │   ├── Mental/
+│   │   │   │   ├── MentalDashboard.jsx
+│   │   │   │   ├── MoodTracker.jsx
+│   │   │   │   └── Journal.jsx
+│   │   │   ├── Spiritual/
+│   │   │   │   ├── SpiritualDashboard.jsx
+│   │   │   │   └── PracticeTracker.jsx
+│   │   │   ├── Goals/
+│   │   │   │   ├── GoalsDashboard.jsx
+│   │   │   │   ├── GoalCard.jsx
+│   │   │   │   └── Timeline.jsx
+│   │   │   └── Layout/
+│   │   │       ├── Navbar.jsx
+│   │   │       ├── Sidebar.jsx
+│   │   │       └── QuickActions.jsx
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── Home.jsx
+│   │   │   └── Onboarding.jsx
+│   │   ├── hooks/
+│   │   │   └── useAuth.js
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   └── index.html
+└── README.md
+
+## BANCO DE DADOS - SCHEMA PRISMA
+```prisma
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  name          String
+  password      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relacionamentos
+  finances      Finance[]
+  healthRecords HealthRecord[]
+  mentalRecords MentalRecord[]
+  spiritualRecords SpiritualRecord[]
+  goals         Goal[]
+  transactions  Transaction[]
+}
+
+model Finance {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  
+  type          String   // "PF" ou "PJ"
+  balance       Float    @default(0)
+  monthlyIncome Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  type        String   // "income" ou "expense"
+  category    String
+  amount      Float
+  description String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model HealthRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  exercise    String?
+  duration    Int?     // minutos
+  steps       Int?
+  water       Float?   // litros
+  weight      Float?
+  createdAt   DateTime @default(now())
+}
+
+model MentalRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  mood        Int      // 1-10
+  stress      Int      // 1-10
+  sleep       Float    // horas
+  journal     String?
+  createdAt   DateTime @default(now())
+}
+
+model SpiritualRecord {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  date        DateTime @default(now())
+  practice    String   // "meditation", "prayer", "reading", etc
+  duration    Int?     // minutos
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Goal {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  title       String
+  description String?
+  category    String   // "financial", "health", "personal", etc
+  targetValue Float?
+  currentValue Float   @default(0)
+  deadline    DateTime?
+  status      String   @default("active") // "active", "completed", "cancelled"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+```
+
+## FUNCIONALIDADES PRINCIPAIS
+
+### 1. AUTENTICAÇÃO
+- Registro de usuário com email/senha
+- Login com JWT
+- Proteção de rotas
+- Logout
+
+### 2. DASHBOARD PRINCIPAL (Home)
+- Score de equilíbrio geral (0-100) calculado com média ponderada de todas áreas
+- Cards para cada área: Financeiro, Saúde Física, Mental, Espiritual
+- Lista de metas ativas com progresso
+- Insights e alertas automatizados
+- Ações rápidas para registro de dados
+
+### 3. MÓDULO FINANCEIRO
+- Adicionar receitas e despesas
+- Categorização automática
+- Gráfico de fluxo de caixa
+- Cálculo de saldo mensal
+- Lista de transações recentes
+- Distribuição por categoria (gráfico pizza)
+- Modo PF/PJ (toggle)
+
+### 4. MÓDULO SAÚDE FÍSICA
+- Registro de exercícios (tipo, duração)
+- Contador de passos
+- Registro de água consumida
+- Registro de peso
+- Gráficos de evolução
+
+### 5. MÓDULO SAÚDE MENTAL
+- Check-in diário de humor (1-10 com emojis)
+- Nível de estresse (1-10)
+- Registro de horas de sono
+- Journal diário (campo de texto livre)
+- Histórico e tendências
+
+### 6. MÓDULO ESPIRITUAL
+- Registro de práticas diárias (meditação, oração, leitura)
+- Tempo dedicado
+- Notas/reflexões
+- Contador de práticas semanais
+
+### 7. MÓDULO METAS
+- Criar metas (título, descrição, categoria, valor alvo, prazo)
+- Atualizar progresso manualmente
+- Visualização em timeline
+- Cards com barra de progresso
+- Filtros por categoria e status
+
+### 8. CÁLCULOS E INSIGHTS
+- Score por área: baseado em metas cumpridas e registros consistentes
+- Score geral: média ponderada (35% financeiro, 20% saúde, 20% mental, 15% espiritual, 10% metas)
+- Insights automáticos:
+  - Alertas de baixo sono (<6h por 3+ dias)
+  - Gastos acima da média
+  - Metas em risco
+  - Parabenizações por conquistas
+
+## DESIGN E UI/UX
+
+### Paleta de Cores (TailwindCSS):
+- Primary: blue-600
+- Secondary: green-500
+- Warning: yellow-500
+- Danger: red-500
+- Success: green-600
+- Neutral: gray-700
+
+### Componentes Visuais:
+- Cards com sombra suave (shadow-md)
+- Bordas arredondadas (rounded-lg)
+- Ícones Lucide React
+- Gráficos Recharts (BarChart, PieChart, LineChart)
+- Barras de progresso coloridas
+- Badges para status
+- Modais para formulários
+- Tooltips informativos
+
+### Responsividade:
+- Desktop-first, mas totalmente responsivo
+- Grid layout adaptativo
+- Menu lateral colapsável em mobile
+- Bottom navigation em mobile
+
+## FEATURES ESPECÍFICAS
+
+### Onboarding (primeira vez):
+1. Tela de boas-vindas
+2. Definir 3 áreas prioritárias
+3. Criar primeira meta
+4. Tour guiado do dashboard
+
+### Quick Actions (botões flutuantes):
+- Adicionar gasto
+- Registrar treino
+- Check-in de humor
+- Registrar prática espiritual
+- Adicionar nota
+
+### Modo Simples vs Avançado:
+- Simples: apenas cards essenciais, gráficos básicos
+- Avançado: todos os gráficos, insights detalhados, múltiplas visualizações
+
+## DADOS DE EXEMPLO (SEED)
+
+Criar dados de exemplo para demonstração:
+- Usuário demo (email: demo@meu.dinheiro, senha: demo123)
+- 30 dias de transações financeiras
+- 15 dias de registros de saúde
+- 20 dias de check-ins mentais
+- 10 práticas espirituais
+- 5 metas em diferentes categorias e progresso
+
+## REQUISITOS TÉCNICOS
+
+### Backend:
+- API RESTful
+- Validação de dados com express-validator
+- Tratamento de erros centralizado
+- CORS configurado
+- Rate limiting básico
+- Logs de requisições
+
+### Frontend:
+- State management com Context API
+- Loading states e spinners
+- Error boundaries
+- Formulários controlados com validação
+- Feedback visual para ações (toast notifications)
+- Lazy loading de componentes
+- Código limpo e comentado
+
+### Segurança:
+- Senhas hasheadas com bcrypt (10 rounds)
+- Tokens JWT com expiração (24h)
+- Validação de inputs
+- Sanitização de dados
+- Headers de segurança
+
+## INICIALIZAÇÃO
+
+### Scripts necessários no package.json:
+
+**Backend:**
+```json
+{
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate",
+    "prisma:seed": "node prisma/seed.js"
+  }
+}
+```
+
+**Frontend:**
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+```
+
+### Variáveis de Ambiente (.env):
+DATABASE_URL="postgresql://user:password@localhost:5432/meudinheiro"
+JWT_SECRET="seu-secret-super-seguro-aqui"
+PORT=3000
+
+## ENTREGÁVEIS
+
+1. Sistema totalmente funcional e rodando
+2. README.md com instruções de instalação e uso
+3. Código bem organizado e comentado
+4. Seed de dados de exemplo funcionando
+5. Interface responsiva e moderna
+6. Todas as rotas de API documentadas (comentários no código)
+
+## PONTOS DE ATENÇÃO
+
+- Priorize funcionalidade sobre perfeição visual
+- Mantenha o código simples e legível
+- Use componentes reutilizáveis
+- Foque na experiência do usuário
+- Garanta que todos os cálculos estejam corretos
+- Teste as principais funcionalidades
+
+IMPORTANTE: Comece criando a estrutura base, depois implemente módulo por módulo na seguinte ordem:
+1. Autenticação
+2. Dashboard principal (skeleton)
+3. Módulo Financeiro
+4. Módulo Saúde
+5. Módulo Mental
+6. Módulo Espiritual
+7. Módulo Metas
+8. Insights e cálculos
+9. Polish e refinamentos
+
+Crie um sistema limpo, funcional e escalável que possa ser expandido futuramente.
