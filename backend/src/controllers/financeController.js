@@ -41,9 +41,13 @@ const createTransaction = async (req, res) => {
 const deleteTransaction = async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.transaction.delete({
+    const transaction = await prisma.transaction.findFirst({
       where: { id, userId: req.userId }
     });
+    if (!transaction) {
+      return res.status(404).json({ error: 'Transação não encontrada' });
+    }
+    await prisma.transaction.delete({ where: { id } });
     res.json({ message: 'Transação excluída' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao excluir transação' });

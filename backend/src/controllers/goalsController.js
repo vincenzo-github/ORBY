@@ -48,8 +48,15 @@ const updateGoal = async (req, res) => {
     const { id } = req.params;
     const { currentValue, status, title, description, targetValue, deadline } = req.body;
     
+    const existingGoal = await prisma.goal.findFirst({
+      where: { id, userId: req.userId }
+    });
+    if (!existingGoal) {
+      return res.status(404).json({ error: 'Meta não encontrada' });
+    }
+    
     const goal = await prisma.goal.update({
-      where: { id, userId: req.userId },
+      where: { id },
       data: {
         ...(currentValue !== undefined && { currentValue: parseFloat(currentValue) }),
         ...(status && { status }),
@@ -68,9 +75,13 @@ const updateGoal = async (req, res) => {
 const deleteGoal = async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.goal.delete({
+    const goal = await prisma.goal.findFirst({
       where: { id, userId: req.userId }
     });
+    if (!goal) {
+      return res.status(404).json({ error: 'Meta não encontrada' });
+    }
+    await prisma.goal.delete({ where: { id } });
     res.json({ message: 'Meta excluída' });
   } catch (error) {
     res.status(500).json({ error: 'Erro ao excluir meta' });
