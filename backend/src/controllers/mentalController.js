@@ -1,7 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const getMentalRecords = async (req, res) => {
+export const getMentalRecords = async (req, res, next) => {
   try {
     const records = await prisma.mentalRecord.findMany({
       where: { userId: req.userId },
@@ -10,11 +11,11 @@ const getMentalRecords = async (req, res) => {
     });
     res.json(records);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar registros mentais' });
+    next(error);
   }
 };
 
-const createMentalRecord = async (req, res) => {
+export const createMentalRecord = async (req, res, next) => {
   try {
     const { mood, stress, sleep, journal, date } = req.body;
     
@@ -34,11 +35,11 @@ const createMentalRecord = async (req, res) => {
     });
     res.status(201).json(record);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao criar registro mental' });
+    next(error);
   }
 };
 
-const getMentalSummary = async (req, res) => {
+export const getMentalSummary = async (req, res, next) => {
   try {
     const records = await prisma.mentalRecord.findMany({
       where: { userId: req.userId },
@@ -61,8 +62,6 @@ const getMentalSummary = async (req, res) => {
       recordsCount: records.length
     });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar resumo mental' });
+    next(error);
   }
 };
-
-module.exports = { getMentalRecords, createMentalRecord, getMentalSummary };

@@ -1,7 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const getSpiritualRecords = async (req, res) => {
+export const getSpiritualRecords = async (req, res, next) => {
   try {
     const records = await prisma.spiritualRecord.findMany({
       where: { userId: req.userId },
@@ -10,11 +11,11 @@ const getSpiritualRecords = async (req, res) => {
     });
     res.json(records);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar registros espirituais' });
+    next(error);
   }
 };
 
-const createSpiritualRecord = async (req, res) => {
+export const createSpiritualRecord = async (req, res, next) => {
   try {
     const { practice, duration, notes, date } = req.body;
     
@@ -33,11 +34,11 @@ const createSpiritualRecord = async (req, res) => {
     });
     res.status(201).json(record);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao criar registro espiritual' });
+    next(error);
   }
 };
 
-const getSpiritualSummary = async (req, res) => {
+export const getSpiritualSummary = async (req, res, next) => {
   try {
     const records = await prisma.spiritualRecord.findMany({
       where: { userId: req.userId },
@@ -57,8 +58,6 @@ const getSpiritualSummary = async (req, res) => {
       practiceTypes
     });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar resumo espiritual' });
+    next(error);
   }
 };
-
-module.exports = { getSpiritualRecords, createSpiritualRecord, getSpiritualSummary };

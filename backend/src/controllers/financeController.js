@@ -1,7 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const getTransactions = async (req, res) => {
+export const getTransactions = async (req, res, next) => {
   try {
     const transactions = await prisma.transaction.findMany({
       where: { userId: req.userId },
@@ -10,11 +11,11 @@ const getTransactions = async (req, res) => {
     });
     res.json(transactions);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar transações' });
+    next(error);
   }
 };
 
-const createTransaction = async (req, res) => {
+export const createTransaction = async (req, res, next) => {
   try {
     const { type, category, amount, description, date } = req.body;
     
@@ -34,11 +35,11 @@ const createTransaction = async (req, res) => {
     });
     res.status(201).json(transaction);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao criar transação' });
+    next(error);
   }
 };
 
-const deleteTransaction = async (req, res) => {
+export const deleteTransaction = async (req, res, next) => {
   try {
     const { id } = req.params;
     const transaction = await prisma.transaction.findFirst({
@@ -50,11 +51,11 @@ const deleteTransaction = async (req, res) => {
     await prisma.transaction.delete({ where: { id } });
     res.json({ message: 'Transação excluída' });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao excluir transação' });
+    next(error);
   }
 };
 
-const getFinanceSummary = async (req, res) => {
+export const getFinanceSummary = async (req, res, next) => {
   try {
     const transactions = await prisma.transaction.findMany({
       where: { userId: req.userId }
@@ -96,11 +97,11 @@ const getFinanceSummary = async (req, res) => {
       categoryBreakdown
     });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar resumo financeiro' });
+    next(error);
   }
 };
 
-const getMonthlyData = async (req, res) => {
+export const getMonthlyData = async (req, res, next) => {
   try {
     const transactions = await prisma.transaction.findMany({
       where: { userId: req.userId },
@@ -122,8 +123,6 @@ const getMonthlyData = async (req, res) => {
     
     res.json(Object.values(monthlyData).slice(-6));
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar dados mensais' });
+    next(error);
   }
 };
-
-module.exports = { getTransactions, createTransaction, deleteTransaction, getFinanceSummary, getMonthlyData };

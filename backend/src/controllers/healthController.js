@@ -1,7 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const getHealthRecords = async (req, res) => {
+export const getHealthRecords = async (req, res, next) => {
   try {
     const records = await prisma.healthRecord.findMany({
       where: { userId: req.userId },
@@ -10,11 +11,11 @@ const getHealthRecords = async (req, res) => {
     });
     res.json(records);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar registros de saúde' });
+    next(error);
   }
 };
 
-const createHealthRecord = async (req, res) => {
+export const createHealthRecord = async (req, res, next) => {
   try {
     const { exercise, duration, steps, water, weight, date } = req.body;
     
@@ -31,11 +32,11 @@ const createHealthRecord = async (req, res) => {
     });
     res.status(201).json(record);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao criar registro de saúde' });
+    next(error);
   }
 };
 
-const getHealthSummary = async (req, res) => {
+export const getHealthSummary = async (req, res, next) => {
   try {
     const records = await prisma.healthRecord.findMany({
       where: { userId: req.userId },
@@ -55,8 +56,6 @@ const getHealthSummary = async (req, res) => {
       exerciseDaysThisWeek: exerciseDays
     });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar resumo de saúde' });
+    next(error);
   }
 };
-
-module.exports = { getHealthRecords, createHealthRecord, getHealthSummary };

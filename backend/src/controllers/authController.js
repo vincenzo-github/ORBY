@@ -1,87 +1,122 @@
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const { JWT_SECRET } = require('../middleware/auth');
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { validationResult } from 'express-validator';
+import { JWT_SECRET, JWT_EXPIRES_IN } from '../middleware/auth.js';
 
 const prisma = new PrismaClient();
 
-const register = async (req, res) => {
+export const register = async (req, res, next) => {
   try {
-    const { email, name, password } = req.body;
-    
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { email, password, name } = req.body;
+
     if (!email || !name || !password) {
       return res.status(400).json({ error: 'Todos os campos são obrigatórios' });
     }
-    
-    const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      return res.status(400).json({ error: 'Email já cadastrado' });
-    }
-    
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    
+
     const user = await prisma.user.create({
-      data: { email, name, password: hashedPassword }
+      data: {
+        email,
+        password: hashedPassword,
+        name
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        createdAt: true
+      }
     });
-    
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '24h' });
-    
+
+    const token = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN }
+    );
+
     res.status(201).json({
-      user: { id: user.id, email: user.email, name: user.name },
+      message: 'Usuário criado com sucesso',
+      user,
       token
     });
   } catch (error) {
-    console.error('Register error:', error);
-    res.status(500).json({ error: 'Erro ao criar usuário' });
+    next(error);
   }
 };
 
-const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
     const { email, password } = req.body;
-    
+
     if (!email || !password) {
       return res.status(400).json({ error: 'Email e senha são obrigatórios' });
     }
-    
-    const user = await prisma.user.findUnique({ where: { email } });
+
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
     if (!user) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
-    
+
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
-    
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '24h' });
-    
+
+    const token = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN }
+    );
+
     res.json({
-      user: { id: user.id, email: user.email, name: user.name },
+      message: 'Login realizado com sucesso',
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name
+      },
       token
     });
   } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ error: 'Erro ao fazer login' });
+    next(error);
   }
 };
 
-const getProfile = async (req, res) => {
+export const getMe = async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.userId },
-      select: { id: true, email: true, name: true, createdAt: true }
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        createdAt: true
+      }
     });
-    
+
     if (!user) {
       return res.status(404).json({ error: 'Usuário não encontrado' });
     }
-    
-    res.json(user);
+
+    res.json({ user });
   } catch (error) {
-    console.error('Profile error:', error);
-    res.status(500).json({ error: 'Erro ao buscar perfil' });
+    next(error);
   }
 };
 
-module.exports = { register, login, getProfile };
+export const getProfile = getMe;

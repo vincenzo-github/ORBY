@@ -1,22 +1,24 @@
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcrypt');
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  console.log('Seeding database...');
+
   const hashedPassword = await bcrypt.hash('demo123', 10);
   
-  const user = await prisma.user.upsert({
-    where: { email: 'demo@meu.dinheiro' },
+  const demoUser = await prisma.user.upsert({
+    where: { email: 'demo@vitta.com' },
     update: {},
     create: {
-      email: 'demo@meu.dinheiro',
+      email: 'demo@vitta.com',
       name: 'Usuário Demo',
       password: hashedPassword
     }
   });
 
-  console.log('Created demo user:', user.email);
+  console.log('Demo user created:', demoUser.email);
 
   const incomeCategories = ['Salário', 'Freelance', 'Investimentos'];
   const expenseCategories = ['Alimentação', 'Moradia', 'Transporte', 'Lazer', 'Saúde', 'Educação', 'Compras'];
@@ -28,7 +30,7 @@ async function main() {
     
     if (i % 7 === 0) {
       transactions.push({
-        userId: user.id,
+        userId: demoUser.id,
         type: 'income',
         category: incomeCategories[Math.floor(Math.random() * incomeCategories.length)],
         amount: Math.floor(Math.random() * 3000) + 2000,
@@ -40,7 +42,7 @@ async function main() {
     const numExpenses = Math.floor(Math.random() * 3) + 1;
     for (let j = 0; j < numExpenses; j++) {
       transactions.push({
-        userId: user.id,
+        userId: demoUser.id,
         type: 'expense',
         category: expenseCategories[Math.floor(Math.random() * expenseCategories.length)],
         amount: Math.floor(Math.random() * 200) + 10,
@@ -60,7 +62,7 @@ async function main() {
     date.setDate(date.getDate() - i);
     
     healthRecords.push({
-      userId: user.id,
+      userId: demoUser.id,
       date,
       exercise: Math.random() > 0.3 ? exercises[Math.floor(Math.random() * exercises.length)] : null,
       duration: Math.random() > 0.3 ? Math.floor(Math.random() * 60) + 20 : null,
@@ -79,7 +81,7 @@ async function main() {
     date.setDate(date.getDate() - i);
     
     mentalRecords.push({
-      userId: user.id,
+      userId: demoUser.id,
       date,
       mood: Math.floor(Math.random() * 5) + 5,
       stress: Math.floor(Math.random() * 6) + 2,
@@ -91,14 +93,14 @@ async function main() {
   await prisma.mentalRecord.createMany({ data: mentalRecords });
   console.log(`Created ${mentalRecords.length} mental records`);
 
-  const practices = ['meditation', 'prayer', 'reading', 'gratitude', 'yoga'];
+  const practices = ['Meditação', 'Oração', 'Leitura', 'Gratidão', 'Yoga'];
   const spiritualRecords = [];
   for (let i = 0; i < 10; i++) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     
     spiritualRecords.push({
-      userId: user.id,
+      userId: demoUser.id,
       date,
       practice: practices[Math.floor(Math.random() * practices.length)],
       duration: Math.floor(Math.random() * 30) + 10,
@@ -111,7 +113,7 @@ async function main() {
 
   const goals = [
     {
-      userId: user.id,
+      userId: demoUser.id,
       title: 'Viagem para Europa',
       description: 'Economizar para uma viagem de 15 dias pela Europa',
       category: 'financial',
@@ -121,7 +123,7 @@ async function main() {
       status: 'active'
     },
     {
-      userId: user.id,
+      userId: demoUser.id,
       title: 'Comprar um carro',
       description: 'Entrada para financiamento de carro novo',
       category: 'financial',
@@ -131,7 +133,7 @@ async function main() {
       status: 'active'
     },
     {
-      userId: user.id,
+      userId: demoUser.id,
       title: 'Perder 5kg',
       description: 'Atingir peso ideal com exercícios e dieta',
       category: 'health',
@@ -141,7 +143,7 @@ async function main() {
       status: 'active'
     },
     {
-      userId: user.id,
+      userId: demoUser.id,
       title: 'Ler 12 livros',
       description: 'Ler um livro por mês durante o ano',
       category: 'personal',
@@ -151,7 +153,7 @@ async function main() {
       status: 'active'
     },
     {
-      userId: user.id,
+      userId: demoUser.id,
       title: 'Curso de inglês',
       description: 'Concluir curso de inglês avançado',
       category: 'education',
@@ -164,12 +166,12 @@ async function main() {
   await prisma.goal.createMany({ data: goals });
   console.log(`Created ${goals.length} goals`);
 
-  console.log('Seed completed successfully!');
+  console.log('Seed completed!');
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    console.error('Seed error:', e);
     process.exit(1);
   })
   .finally(async () => {

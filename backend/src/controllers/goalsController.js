@@ -1,7 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
+
 const prisma = new PrismaClient();
 
-const getGoals = async (req, res) => {
+export const getGoals = async (req, res, next) => {
   try {
     const { status, category } = req.query;
     const where = { userId: req.userId };
@@ -15,11 +16,11 @@ const getGoals = async (req, res) => {
     });
     res.json(goals);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao buscar metas' });
+    next(error);
   }
 };
 
-const createGoal = async (req, res) => {
+export const createGoal = async (req, res, next) => {
   try {
     const { title, description, category, targetValue, deadline } = req.body;
     
@@ -39,11 +40,11 @@ const createGoal = async (req, res) => {
     });
     res.status(201).json(goal);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao criar meta' });
+    next(error);
   }
 };
 
-const updateGoal = async (req, res) => {
+export const updateGoal = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { currentValue, status, title, description, targetValue, deadline } = req.body;
@@ -68,11 +69,11 @@ const updateGoal = async (req, res) => {
     });
     res.json(goal);
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao atualizar meta' });
+    next(error);
   }
 };
 
-const deleteGoal = async (req, res) => {
+export const deleteGoal = async (req, res, next) => {
   try {
     const { id } = req.params;
     const goal = await prisma.goal.findFirst({
@@ -84,8 +85,6 @@ const deleteGoal = async (req, res) => {
     await prisma.goal.delete({ where: { id } });
     res.json({ message: 'Meta excluída' });
   } catch (error) {
-    res.status(500).json({ error: 'Erro ao excluir meta' });
+    next(error);
   }
 };
-
-module.exports = { getGoals, createGoal, updateGoal, deleteGoal };

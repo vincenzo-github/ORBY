@@ -1,42 +1,56 @@
-const express = require('express');
+import express from 'express';
+import { body } from 'express-validator';
+import { authenticateToken } from '../middleware/auth.js';
+
+import * as authController from '../controllers/authController.js';
+import * as financeController from '../controllers/financeController.js';
+import * as healthController from '../controllers/healthController.js';
+import * as mentalController from '../controllers/mentalController.js';
+import * as spiritualController from '../controllers/spiritualController.js';
+import * as goalsController from '../controllers/goalsController.js';
+import * as dashboardController from '../controllers/dashboardController.js';
+
 const router = express.Router();
-const { authMiddleware } = require('../middleware/auth');
 
-const authController = require('../controllers/authController');
-const financeController = require('../controllers/financeController');
-const healthController = require('../controllers/healthController');
-const mentalController = require('../controllers/mentalController');
-const spiritualController = require('../controllers/spiritualController');
-const goalsController = require('../controllers/goalsController');
-const dashboardController = require('../controllers/dashboardController');
+const registerValidation = [
+  body('email').isEmail().withMessage('Email inválido'),
+  body('password').isLength({ min: 6 }).withMessage('Senha deve ter no mínimo 6 caracteres'),
+  body('name').notEmpty().withMessage('Nome é obrigatório')
+];
 
-router.post('/auth/register', authController.register);
-router.post('/auth/login', authController.login);
-router.get('/auth/profile', authMiddleware, authController.getProfile);
+const loginValidation = [
+  body('email').isEmail().withMessage('Email inválido'),
+  body('password').notEmpty().withMessage('Senha é obrigatória')
+];
 
-router.get('/dashboard', authMiddleware, dashboardController.getDashboard);
+router.post('/auth/register', registerValidation, authController.register);
+router.post('/auth/login', loginValidation, authController.login);
+router.get('/auth/me', authenticateToken, authController.getMe);
+router.get('/auth/profile', authenticateToken, authController.getProfile);
 
-router.get('/transactions', authMiddleware, financeController.getTransactions);
-router.post('/transactions', authMiddleware, financeController.createTransaction);
-router.delete('/transactions/:id', authMiddleware, financeController.deleteTransaction);
-router.get('/finance/summary', authMiddleware, financeController.getFinanceSummary);
-router.get('/finance/monthly', authMiddleware, financeController.getMonthlyData);
+router.get('/dashboard', authenticateToken, dashboardController.getDashboard);
 
-router.get('/health', authMiddleware, healthController.getHealthRecords);
-router.post('/health', authMiddleware, healthController.createHealthRecord);
-router.get('/health/summary', authMiddleware, healthController.getHealthSummary);
+router.get('/transactions', authenticateToken, financeController.getTransactions);
+router.post('/transactions', authenticateToken, financeController.createTransaction);
+router.delete('/transactions/:id', authenticateToken, financeController.deleteTransaction);
+router.get('/finance/summary', authenticateToken, financeController.getFinanceSummary);
+router.get('/finance/monthly', authenticateToken, financeController.getMonthlyData);
 
-router.get('/mental', authMiddleware, mentalController.getMentalRecords);
-router.post('/mental', authMiddleware, mentalController.createMentalRecord);
-router.get('/mental/summary', authMiddleware, mentalController.getMentalSummary);
+router.get('/health', authenticateToken, healthController.getHealthRecords);
+router.post('/health', authenticateToken, healthController.createHealthRecord);
+router.get('/health/summary', authenticateToken, healthController.getHealthSummary);
 
-router.get('/spiritual', authMiddleware, spiritualController.getSpiritualRecords);
-router.post('/spiritual', authMiddleware, spiritualController.createSpiritualRecord);
-router.get('/spiritual/summary', authMiddleware, spiritualController.getSpiritualSummary);
+router.get('/mental', authenticateToken, mentalController.getMentalRecords);
+router.post('/mental', authenticateToken, mentalController.createMentalRecord);
+router.get('/mental/summary', authenticateToken, mentalController.getMentalSummary);
 
-router.get('/goals', authMiddleware, goalsController.getGoals);
-router.post('/goals', authMiddleware, goalsController.createGoal);
-router.put('/goals/:id', authMiddleware, goalsController.updateGoal);
-router.delete('/goals/:id', authMiddleware, goalsController.deleteGoal);
+router.get('/spiritual', authenticateToken, spiritualController.getSpiritualRecords);
+router.post('/spiritual', authenticateToken, spiritualController.createSpiritualRecord);
+router.get('/spiritual/summary', authenticateToken, spiritualController.getSpiritualSummary);
 
-module.exports = router;
+router.get('/goals', authenticateToken, goalsController.getGoals);
+router.post('/goals', authenticateToken, goalsController.createGoal);
+router.put('/goals/:id', authenticateToken, goalsController.updateGoal);
+router.delete('/goals/:id', authenticateToken, goalsController.deleteGoal);
+
+export default router;

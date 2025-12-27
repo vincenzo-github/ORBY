@@ -1,33 +1,24 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'meu-dinheiro-secret-key-2024';
+const JWT_SECRET = process.env.JWT_SECRET || 'vitta-secret-key-2024';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
-const authMiddleware = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  
-  if (!authHeader) {
+export const authenticateToken = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
     return res.status(401).json({ error: 'Token não fornecido' });
   }
-  
-  const parts = authHeader.split(' ');
-  
-  if (parts.length !== 2) {
-    return res.status(401).json({ error: 'Token mal formatado' });
-  }
-  
-  const [scheme, token] = parts;
-  
-  if (!/^Bearer$/i.test(scheme)) {
-    return res.status(401).json({ error: 'Token mal formatado' });
-  }
-  
+
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
     req.userId = decoded.userId;
-    return next();
-  } catch (err) {
-    return res.status(401).json({ error: 'Token inválido' });
+    next();
+  } catch (error) {
+    return res.status(403).json({ error: 'Token inválido ou expirado' });
   }
 };
 
-module.exports = { authMiddleware, JWT_SECRET };
+export { JWT_SECRET, JWT_EXPIRES_IN };

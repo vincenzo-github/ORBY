@@ -1,4 +1,4 @@
-function calculateFinanceScore(transactions, goals) {
+export function calculateFinanceScore(transactions, goals) {
   if (!transactions.length) return 50;
   
   const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
@@ -16,7 +16,7 @@ function calculateFinanceScore(transactions, goals) {
   return Math.round(score);
 }
 
-function calculateHealthScore(records) {
+export function calculateHealthScore(records) {
   if (!records.length) return 50;
   
   const recentRecords = records.slice(0, 7);
@@ -32,7 +32,7 @@ function calculateHealthScore(records) {
   return Math.min(100, Math.round(score));
 }
 
-function calculateMentalScore(records) {
+export function calculateMentalScore(records) {
   if (!records.length) return 50;
   
   const recentRecords = records.slice(0, 7);
@@ -49,7 +49,7 @@ function calculateMentalScore(records) {
   return Math.min(100, Math.max(0, Math.round(score)));
 }
 
-function calculateSpiritualScore(records) {
+export function calculateSpiritualScore(records) {
   if (!records.length) return 50;
   
   const weekRecords = records.slice(0, 7);
@@ -59,7 +59,7 @@ function calculateSpiritualScore(records) {
   return Math.min(100, Math.round(score));
 }
 
-function calculateGoalsScore(goals) {
+export function calculateGoalsScore(goals) {
   if (!goals.length) return 50;
   
   const activeGoals = goals.filter(g => g.status === 'active');
@@ -77,7 +77,7 @@ function calculateGoalsScore(goals) {
   return Math.min(100, Math.round(avgProgress + completionBonus));
 }
 
-function calculateOverallScore(scores) {
+export function calculateOverallScore(scores) {
   const weights = {
     finance: 0.35,
     health: 0.20,
@@ -95,7 +95,7 @@ function calculateOverallScore(scores) {
   );
 }
 
-function generateInsights(data) {
+export function generateInsights(data) {
   const insights = [];
   
   if (data.mentalRecords.length >= 3) {
@@ -153,13 +153,3 @@ function generateInsights(data) {
   
   return insights;
 }
-
-module.exports = {
-  calculateFinanceScore,
-  calculateHealthScore,
-  calculateMentalScore,
-  calculateSpiritualScore,
-  calculateGoalsScore,
-  calculateOverallScore,
-  generateInsights
-};

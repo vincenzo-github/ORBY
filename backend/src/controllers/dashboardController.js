@@ -1,5 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
-const {
+import { PrismaClient } from '@prisma/client';
+import {
   calculateFinanceScore,
   calculateHealthScore,
   calculateMentalScore,
@@ -7,11 +7,11 @@ const {
   calculateGoalsScore,
   calculateOverallScore,
   generateInsights
-} = require('../utils/calculations');
+} from '../utils/calculations.js';
 
 const prisma = new PrismaClient();
 
-const getDashboard = async (req, res) => {
+export const getDashboard = async (req, res, next) => {
   try {
     const [transactions, healthRecords, mentalRecords, spiritualRecords, goals] = await Promise.all([
       prisma.transaction.findMany({
@@ -73,9 +73,6 @@ const getDashboard = async (req, res) => {
       recentTransactions: transactions.slice(0, 5)
     });
   } catch (error) {
-    console.error('Dashboard error:', error);
-    res.status(500).json({ error: 'Erro ao buscar dashboard' });
+    next(error);
   }
 };
-
-module.exports = { getDashboard };
